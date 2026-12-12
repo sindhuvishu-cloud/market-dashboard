@@ -386,7 +386,8 @@ def main():
             status["chain"] = str(e)
 
     with open("docs/index.html", "w", encoding="utf-8") as f:
-        f.write(build_page(date, nifty, sectors, oi, part, chain))
+      
+    f.write(build_page(date, nifty, sectors, oi, part, chain).replace("<head>", '<head><meta http-equiv="refresh" content="900">', 1))
 
     # one summary line per day, for later back-testing
     if nifty is not None:
