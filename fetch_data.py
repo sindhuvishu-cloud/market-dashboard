@@ -162,6 +162,21 @@ def chain_view(oc):
             "resistance": df.loc[df.c.idxmax(), "k"], "support": df.loc[df.p.idxmax(), "k"]}
 
 
+def chain_from_bhav(bhav):
+    """Fallback when NSE blocks the live option chain: use end-of-day Nifty option OI from the bhavcopy."""
+    tp = col(bhav, "fininstrmtp")
+    o = bhav[(bhav[tp].astype(str).str.upper() == "IDO") &
+             (bhav[col(bhav, "tckrsymb")].astype(str).str.upper() == "NIFTY")].copy()
+    o["_exp"] = pd.to_datetime(o[col(o, "xprydt")], errors="coerce")
+    o = o[o["_exp"] == o["_exp"].min()]
+    o["_k"], o["_oi"] = num(o[col(o, "strkpric")]).values, num(o[col(o, "opnintrst")]).values
+    side = o[col(o, "optntp")].astype(str).str.upper()
+    c = o[side == "CE"].groupby("_k")["_oi"].sum()
+    p = o[side == "PE"].groupby("_k")["_oi"].sum()
+    return {"pcr": p.sum() / c.sum() if c.sum() else float("nan"),
+            "resistance": c.idxmax(), "support": p.idxmax(), "source": "end of day"}
+
+
 # ---------------------------------------------------------------- mock data (testing only)
 def mock_all():
     import random
@@ -381,13 +396,16 @@ def main():
             oc = retry(d.nse_live_option_chain, symbol="NIFTY")
             oc.to_csv(os.path.join(folder, "nifty_option_chain.csv"), index=False)
             chain = chain_view(oc)
-            status["chain"] = "OK"
+            status["chain"] = "OK (live)"
         except Exception as e:  # noqa: BLE001
-            status["chain"] = str(e)
+            try:
+                chain = chain_from_bhav(bhav)
+                status["chain"] = "OK (end-of-day fallback)"
+            except Exception as e2:  # noqa: BLE001
+                status["chain"] = f"live: {e}; fallback: {e2}"
 
     with open("docs/index.html", "w", encoding="utf-8") as f:
-      
-    f.write(build_page(date, nifty, sectors, oi, part, chain).replace("<head>", '<head><meta http-equiv="refresh" content="900">', 1))
+        f.write(build_page(date, nifty, sectors, oi, part, chain).replace("<head>", '<head><meta http-equiv="refresh" content="900">', 1))
 
     # one summary line per day, for later back-testing
     if nifty is not None:
@@ -407,7 +425,7 @@ def main():
 
     print("Trading day:", date)
     for k, v in status.items():
-        print(f"  {'OK  ' if v == 'OK' else 'FAIL'} {k}" + ("" if v == "OK" else f" -> {v[:150]}"))
+        print(f"  {'OK  ' if v.startswith('OK') else 'FAIL'} {k} -> {v[:150]}")
     print("Dashboard written to docs/index.html")
 
 

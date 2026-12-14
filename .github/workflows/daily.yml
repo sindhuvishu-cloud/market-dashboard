@@ -2,7 +2,8 @@ name: Daily market data
 
 on:
   schedule:
-    - cron: "30 13 * * 1-5"   # 13:30 UTC = 7:00 PM IST, Monday to Friday
+    - cron: "30 13 * * 1-5"       # 7:00 PM IST, Mon-Fri: full end-of-day update
+    - cron: "0,30 4-9 * * 1-5"    # every 30 min, 9:30 AM - 3:00 PM IST: live option chain / PCR
   workflow_dispatch:           # adds a "Run workflow" button for manual runs
 
 permissions:
