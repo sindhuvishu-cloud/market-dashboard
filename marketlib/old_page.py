@@ -40,7 +40,7 @@ def trend_stats(s):
     return {
         "close": last,
         "d1": pct(last, c[-2]) if len(c) > 1 else float("nan"),
-        "d5": pct(last, c[-6]) if len(c) > 5 else float("nan"),
+        **{f"d{n}": pct(last, c[-1 - n]) if len(c) > n else float("nan") for n in (2, 3, 4, 5)},
         "d20": pct(last, c[0]),
         "dma20": sum(c[-20:]) / len(c[-20:]),
     }
@@ -160,8 +160,9 @@ def build_page(date, nifty, sectors, oi, part, chain):
 
     max_abs = max([abs(t["d5"]) for _, t in sect if t["d5"] == t["d5"]] or [1]) or 1
     sect_rows = "".join(
-        f"<tr><td>{i}</td><td>{escape(n)}</td><td class='r'>{fmt(t['close'])}</td><td class='r'>{chip(t['d1'])}</td>"
-        f"<td class='r'>{chip(t['d5'])}</td><td class='bar'><span class='{'up' if t['d5'] >= 0 else 'down'}' "
+        f"<tr><td>{i}</td><td>{escape(n)}</td><td class='r'>{fmt(t['close'])}</td>"
+        + "".join(f"<td class='r'>{chip(t[f'd{n}'])}</td>" for n in (1, 2, 3, 4, 5)) +
+        f"<td class='bar'><span class='{'up' if t['d5'] >= 0 else 'down'}' "
         f"style='width:{min(abs(t['d5']) / max_abs * 100, 100):.0f}%'></span></td></tr>"
         for i, (n, t) in enumerate(sect, 1))
 
@@ -214,7 +215,7 @@ h2{{font-size:15px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut
 .card h3{{margin:0 0 2px;font-size:15px}}.count{{font-weight:400;color:var(--muted);font-size:12px}}.hint{{margin:0 0 8px;color:var(--muted);font-size:12px}}
 table{{width:100%;border-collapse:collapse;font-size:13.5px}}th{{text-align:left;color:var(--muted);font-weight:500;font-size:12px;border-bottom:1px solid var(--line);padding:6px}}
 td{{padding:7px 6px;border-bottom:1px solid #f0f1f3}}.r{{text-align:right}}.chip{{font-variant-numeric:tabular-nums;font-weight:600}}
-.chip.up{{color:var(--up)}}.chip.down{{color:var(--down)}}td.bar{{width:28%}}td.bar span{{display:block;height:8px;border-radius:4px}}
+.chip.up{{color:var(--up)}}.chip.down{{color:var(--down)}}td.bar{{width:20%;min-width:70px}}td.bar span{{display:block;height:8px;border-radius:4px}}
 td.bar span.up{{background:var(--up)}}td.bar span.down{{background:var(--down)}}.muted{{color:var(--muted);font-size:13px}}
 footer{{color:var(--muted);font-size:12px;margin-top:30px;line-height:1.6}}
 </style></head><body>
@@ -226,7 +227,7 @@ footer{{color:var(--muted);font-size:12px;margin-top:30px;line-height:1.6}}
   <h2>1 · Nifty trend & option chain</h2>{nifty_block}
 
   <h2>2 · Sector strength (ranked by 5-day change)</h2>
-  <div class="card">{'<table><thead><tr><th>#</th><th>Sector</th><th class="r">Close</th><th class="r">1 day</th><th class="r">5 days</th><th>5-day strength</th></tr></thead><tbody>' + sect_rows + '</tbody></table>' if sect else unavailable('sectors')}</div>
+  <div class="card">{'<table><thead><tr><th>#</th><th>Sector</th><th class="r">Close</th><th class="r">1 day</th><th class="r">2 days</th><th class="r">3 days</th><th class="r">4 days</th><th class="r">5 days</th><th>5-day strength</th></tr></thead><tbody>' + sect_rows + '</tbody></table>' if sect else unavailable('sectors')}</div>
 
   <h2>3 · Who holds index futures (participant OI)</h2>
   <div class="card">{'<table><thead><tr><th>Participant</th><th class="r">Long contracts</th><th class="r">Short contracts</th><th class="r">Long %</th></tr></thead><tbody>' + part_rows + '</tbody></table>' if part else unavailable('participant')}</div>
