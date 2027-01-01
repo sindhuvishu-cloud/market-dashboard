@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Market Dashboard</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="assets/style.css">
+<script>try{const t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+</head>
+<body>
+<header class="top">
+  <div class="brand">Market Dashboard<span id="asof"></span></div>
+  <div class="tape" id="tape"></div>
+  <button id="theme" type="button">Theme</button>
+</header>
+<div class="shell">
+  <nav id="nav" aria-label="Pages"></nav>
+  <main id="page" tabindex="-1"><p class="muted">Loading market data…</p></main>
+</div>
+<div id="tip" role="status" hidden></div>
+<script src="assets/lightweight-charts.js"></script>
+<script src="assets/charts.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>
