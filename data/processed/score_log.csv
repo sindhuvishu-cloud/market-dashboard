@@ -1,0 +1,2 @@
+date,bias,bull,bear,neutral,missing,inputs
+2026-12-31,Mixed,54.2,35.8,10,0,"Nifty against its 20-day average=bear; Nifty against its 50-day average=bull; Momentum (RSI 14)=neutral; Put-call ratio=bear; New put OI against new call OI=bull; FII index-futures long share=bear; 5-day change in FII long share=bear; FII and DII cash buying, combined=bull; Stock futures build-up=bull; Market breadth=bull; India VIX against its 20-day average=bull"
