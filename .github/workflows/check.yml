@@ -1,0 +1,32 @@
+name: Check dashboard
+
+# Runs on pull requests only. It tests the calculations and does a full trial run against NSE,
+# but never commits anything, so the live website is not affected.
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -r requirements.txt
+      - name: Test the calculations
+        run: python -m unittest discover tests
+      - name: Trial run against NSE
+        run: python fetch_data.py
+        env:
+          LIVE: "1"  # also test the intraday option chain, whatever the time of day
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dashboard-preview
+          path: |
+            docs
+            data/processed
