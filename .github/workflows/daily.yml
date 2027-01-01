@@ -2,9 +2,13 @@ name: Daily market data
 
 on:
   schedule:
-    - cron: "30 13 * * 1-5"       # 7:00 PM IST, Mon-Fri: full end-of-day update
-    - cron: "0,30 4-9 * * 1-5"    # every 30 min, 9:30 AM - 3:00 PM IST: live option chain / PCR
-  workflow_dispatch:           # adds a "Run workflow" button for manual runs
+    - cron: "30 13 * * 1-5"      # 7:00 PM IST, Mon-Fri: full end-of-day update
+    - cron: "0,30 4-9 * * 1-5"   # every 30 min, 9:30 AM - 3:00 PM IST: live option chain / PCR
+  workflow_dispatch:             # adds a "Run workflow" button for manual runs
+
+concurrency:
+  group: daily-update
+  cancel-in-progress: false
 
 permissions:
   contents: write
@@ -32,4 +36,5 @@ jobs:
           git config user.email "market-bot@users.noreply.github.com"
           git add docs data
           git commit -m "Daily update $(date -u +%F)" || echo "No changes"
-          git push
+          git pull --rebase -X theirs origin main
+          git push origin HEAD:main
