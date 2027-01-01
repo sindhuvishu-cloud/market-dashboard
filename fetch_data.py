@@ -22,6 +22,7 @@ import shutil
 import pandas as pd
 
 from marketlib import analytics as an
+from marketlib import old_page
 from marketlib import sources as src
 
 OFFLINE = os.environ.get("OFFLINE") == "1"
@@ -467,6 +468,12 @@ def main():
                      "long_buildup": int(sig.get("Long build-up", 0)), "short_buildup": int(sig.get("Short build-up", 0))})
     pd.DataFrame(rows).to_csv("data/history.csv", index=False)
     shutil.copytree("web", "docs", dirs_exist_ok=True)
+    try:  # a problem on the old page must not stop the new ones from updating
+        p_file = f"data/{day}/participant_oi.csv"
+        old_page.write("docs/old.html", day, pd.read_csv(f"data/{day}/fno_bhavcopy.csv", low_memory=False), prices,
+                       pd.read_csv(p_file) if os.path.exists(p_file) else None, SECTORS)
+    except Exception as e:  # noqa: BLE001
+        print(f"  old dashboard not updated: {e}")
     line = {"date": day, "bias": sc["bias"], **{k: round(sc[k], 1) for k in ("bull", "bear", "neutral", "missing")},
             "inputs": "; ".join(f"{c['label']}={c['side']}" for c in sc["checks"])}
     save("score_log", add(load("score_log", list(line)), pd.DataFrame([line])), ["date"])

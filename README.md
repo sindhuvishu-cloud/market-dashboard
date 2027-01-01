@@ -14,6 +14,7 @@ option-chain snapshot every 30 minutes from 9:30 AM to 3 PM IST.
 | F&O screener | Build-up type for every F&O stock, with filters |
 | Sectors | Sector heatmap |
 | Data health | Date, source and quality checks for every input |
+| Old dashboard | The original page with its original rules, still updated daily |
 
 ## How it fits together
 
