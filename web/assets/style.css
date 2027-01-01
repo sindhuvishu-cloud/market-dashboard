@@ -53,3 +53,4 @@ footer{margin-top:24px;color:var(--soft);font-size:12px;max-width:80ch}
 nav{display:flex;overflow-x:auto;padding:6px 8px;background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:4}nav a{white-space:nowrap}
 main{padding:16px 12px 48px}.g2{grid-template-columns:minmax(0,1fr)}.lw{height:460px}.card{padding:12px}}
 .tag0{white-space:nowrap}
+.old{display:block;width:100%;height:80vh;border:1px solid var(--line);border-radius:8px;color-scheme:light}

@@ -210,8 +210,15 @@
     <section class="card"><h2>Quality checks</h2><p class="sub">Run on the ${day(M.date, 1)} files</p><div class="wrap"><table><thead><tr><th>Check</th><th>Result</th><th>Detail</th></tr></thead><tbody>${M.checks.map(c => `<tr><td>${esc(c.name)}</td><td><span class="tag ${c.ok ? "ok" : "stale"}">${c.ok ? "Passed" : "Review"}</span></td><td class="muted">${esc(c.detail)}</td></tr>`).join("")}</tbody></table></div></section>`;
   }
 
+  async function oldPage(el) {
+    el.innerHTML = head("Old dashboard", "Your original page, updated with each day's data. It adds up all expiries and uses a simpler bias, so it can differ from the new pages.") +
+      `<iframe class="old" title="Old dashboard" src="old.html?v=${encodeURIComponent(M.generated)}"></iframe>`;
+    const f = $(".old", el), fit = () => { if (f.isConnected && f.contentDocument?.body) f.style.height = f.contentDocument.body.scrollHeight + "px"; };
+    f.onload = fit; redraw.push(fit);
+  }
+
   /* ---------- shell ---------- */
-  const PAGES = { overview: ["Overview", overview], technical: ["Nifty and Bank Nifty", technical], options: ["Option chain", options], flows: ["FII and DII", flows], screener: ["F&O screener", screener], sectors: ["Sectors", sectors], health: ["Data health", healthPage] };
+  const PAGES = { overview: ["Overview", overview], technical: ["Nifty and Bank Nifty", technical], options: ["Option chain", options], flows: ["FII and DII", flows], screener: ["F&O screener", screener], sectors: ["Sectors", sectors], health: ["Data health", healthPage], old: ["Old dashboard", oldPage] };
   const page = () => PAGES[location.hash.slice(1)] ? location.hash.slice(1) : "overview";
   let turn = 0, shown = null;
   async function render() {
