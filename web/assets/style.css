@@ -39,7 +39,7 @@ th button{border:0;padding:0;min-height:0;background:none;color:inherit;font-siz
 .note{background:var(--tint);border-radius:8px;padding:10px 14px;margin-bottom:16px}
 .tag{white-space:nowrap}.tag::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;background:var(--soft)}
 .tag.ok::before{background:var(--good)}.tag.stale::before{background:var(--warn)}.tag.missing::before{background:var(--bad)}
-.chain td,.chain th{text-align:right;padding:4px 8px}.chain .k{text-align:center;font-weight:600;background:var(--hover)}.chain tr.atm td{background:var(--tint)}
+.chain td,.chain th{text-align:right;padding:4px 8px}.chain .k{text-align:center;font-weight:600;background:var(--hover)}.chain tr.atm td{background-color:var(--tint)}
 .chain .oi{background-repeat:no-repeat;background-size:var(--w) 70%}.chain .c.oi{background-image:linear-gradient(color-mix(in srgb,var(--s2) 28%,transparent) 0 0);background-position:right center}
 .chain .p.oi{background-image:linear-gradient(color-mix(in srgb,var(--s1) 28%,transparent) 0 0);background-position:left center}.chain .p{text-align:left}
 .heat td{text-align:center;padding:5px 4px;border:2px solid var(--card);white-space:nowrap}.heat th{text-align:center}
